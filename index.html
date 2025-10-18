@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Rafistore6</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+    body {
+        margin:0;
+        font-family:'Orbitron', sans-serif;
+        background: #0a0a0a;
+        color: #fff;
+    }
+    .container {
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        min-height:100vh;
+    }
+    .neon-box {
+        background:#111;
+        padding:30px;
+        border-radius:15px;
+        box-shadow:0 0 10px #0ff, 0 0 20px #0ff inset;
+        text-align:center;
+        width:90%;
+        max-width:400px;
+    }
+    input {
+        width:100%;
+        padding:10px;
+        margin:10px 0;
+        border:none;
+        border-radius:5px;
+        outline:none;
+        background:#222;
+        color:#0ff;
+        font-weight:bold;
+        text-align:center;
+    }
+    button {
+        padding:10px 20px;
+        margin-top:10px;
+        border:none;
+        border-radius:5px;
+        background:#0ff;
+        color:#000;
+        font-weight:bold;
+        cursor:pointer;
+        transition:0.3s;
+    }
+    button:hover {
+        box-shadow:0 0 10px #0ff, 0 0 20px #0ff inset;
+    }
+    .hidden {display:none;}
+    h1 {color:#0ff; text-shadow:0 0 5px #0ff,0 0 10px #0ff;}
+    .info {margin:10px 0; font-size:14px; color:#0ff;}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- LOGIN -->
+    <div id="loginBox" class="neon-box">
+        <h1>Login Panel</h1>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <p id="loginMsg" class="info"></p>
+    </div>
+
+    <!-- DASHBOARD USER -->
+    <div id="dashboardBox" class="neon-box hidden">
+        <h1>Dashboard</h1>
+        <p class="info" id="userInfo"></p>
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="adminBox" class="neon-box hidden">
+        <h1>Admin Panel</h1>
+        <div id="userList"></div>
+        <button onclick="logout()">Logout</button>
+    </div>
+
+</div>
+
+<script>
+    // Simulasi db.json
+    let db = {
+        users:[
+            {username:"user1", password:"abcd1234", role:"user", expire:"2025-12-01"},
+            {username:"admin", password:"admin123", role:"owner", expire:"9999-12-31"}
+        ]
+    }
+
+    function login() {
+        let u = document.getElementById("username").value;
+        let p = document.getElementById("password").value;
+        let found = db.users.find(x => x.username === u && x.password === p);
+        let msg = document.getElementById("loginMsg");
+
+        if(found){
+            msg.textContent = "Login berhasil!";
+            document.getElementById("loginBox").classList.add("hidden");
+
+            if(found.role === "owner"){
+                document.getElementById("adminBox").classList.remove("hidden");
+                renderAdmin();
+            } else {
+                document.getElementById("dashboardBox").classList.remove("hidden");
+                document.getElementById("userInfo").textContent = `Username: ${found.username} | Expire: ${found.expire}`;
+            }
+        } else {
+            msg.textContent = "Username atau password salah!";
+        }
+    }
+
+    function logout() {
+        document.getElementById("loginBox").classList.remove("hidden");
+        document.getElementById("dashboardBox").classList.add("hidden");
+        document.getElementById("adminBox").classList.add("hidden");
+        document.getElementById("username").value="";
+        document.getElementById("password").value="";
+        document.getElementById("loginMsg").textContent="";
+    }
+
+    function renderAdmin() {
+        let list = db.users.map(u => `<p>${u.username} | Role: ${u.role} | Expire: ${u.expire}</p>`).join("");
+        document.getElementById("userList").innerHTML = list;
+    }
+</script>
+
+</body>
+</html>
